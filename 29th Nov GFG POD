@@ -1,0 +1,36 @@
+import java.util.*;
+
+class Solution {
+    public int minEdges(ArrayList<ArrayList<Integer>> adj, int u, int v) {
+        if (u == v) {
+            return 0;
+        }
+
+        int n = adj.size();
+        boolean[] visited = new boolean[n];
+        Queue<Integer> queue = new ArrayDeque<>();
+
+        visited[u] = true;
+        queue.offer(u);
+        int dist = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                int curr = queue.poll();
+                if (curr == v) {
+                    return dist;
+                }
+                for (int nxt : adj.get(curr)) {
+                    if (!visited[nxt]) {
+                        visited[nxt] = true;
+                        queue.offer(nxt);
+                    }
+                }
+            }
+            dist++;
+        }
+
+        return -1;
+    }
+}
