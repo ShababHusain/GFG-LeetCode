@@ -1,0 +1,36 @@
+import java.util.*;
+
+class Solution {
+    public boolean graphColoring(ArrayList<ArrayList<Integer>> adj, int m) {
+        int vCount = adj.size();
+        int[] color = new int[vCount];
+        return backtrack(0, vCount, adj, m, color);
+    }
+
+    private boolean backtrack(int node, int vCount, ArrayList<ArrayList<Integer>> adj, int m, int[] color) {
+        if (node == vCount) {
+            return true;
+        }
+
+        for (int c = 1; c <= m; c++) {
+            if (isSafe(node, c, adj, color)) {
+                color[node] = c;
+                if (backtrack(node + 1, vCount, adj, m, color)) {
+                    return true;
+                }
+                color[node] = 0;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean isSafe(int node, int c, ArrayList<ArrayList<Integer>> adj, int[] color) {
+        for (int nxt : adj.get(node)) {
+            if (color[nxt] == c) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
