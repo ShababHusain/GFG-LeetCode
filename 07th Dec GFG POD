@@ -1,0 +1,29 @@
+import java.util.*;
+
+class Solution {
+    public int findCheapestCost(int V, int[][] edges, int src, int dst, int k) {
+        if (src == dst) {
+            return 0;
+        }
+
+        final long INF = Long.MAX_VALUE / 4;
+        long[] dist = new long[V];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+
+        for (int step = 0; step <= k; step++) {
+            long[] nextDist = Arrays.copyOf(dist, V);
+            for (int[] edge : edges) {
+                int u = edge[0];
+                int v = edge[1];
+                long w = edge[2];
+                if (dist[u] != INF && dist[u] + w < nextDist[v]) {
+                    nextDist[v] = dist[u] + w;
+                }
+            }
+            dist = nextDist;
+        }
+
+        return dist[dst] == INF ? -1 : (int) dist[dst];
+    }
+}
