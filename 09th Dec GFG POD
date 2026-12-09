@@ -1,0 +1,61 @@
+import java.util.*;
+
+class Solution {
+    public int findMinCycle(ArrayList<ArrayList<ArrayList<Integer>>> adj) {
+        int vCount = adj.size();
+        final long INF = Long.MAX_VALUE / 4;
+        long minCycle = INF;
+
+        for (int u = 0; u < vCount; u++) {
+            for (ArrayList<Integer> edge : adj.get(u)) {
+                int v = edge.get(0);
+                long w = edge.get(1);
+                if (u > v) {
+                    continue;
+                }
+
+                long[] dist = new long[vCount];
+                Arrays.fill(dist, INF);
+                dist[u] = 0;
+
+                // {distance, vertex}
+                PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
+                pq.offer(new long[]{0L, u});
+
+                while (!pq.isEmpty()) {
+                    long[] top = pq.poll();
+                    long d = top[0];
+                    int curr = (int) top[1];
+
+                    if (d > dist[curr]) {
+                        continue;
+                    }
+                    if (curr == v) {
+                        break;
+                    }
+
+                    for (ArrayList<Integer> nxtEdge : adj.get(curr)) {
+                        int nxt = nxtEdge.get(0);
+                        long ew = nxtEdge.get(1);
+
+                        if ((curr == u && nxt == v && ew == w) || (curr == v && nxt == u && ew == w)) {
+                            continue;
+                        }
+
+                        long nd = d + ew;
+                        if (nd < dist[nxt]) {
+                            dist[nxt] = nd;
+                            pq.offer(new long[]{nd, nxt});
+                        }
+                    }
+                }
+
+                if (dist[v] < INF) {
+                    minCycle = Math.min(minCycle, dist[v] + w);
+                }
+            }
+        }
+
+        return minCycle == INF ? -1 : (int) minCycle;
+    }
+}
