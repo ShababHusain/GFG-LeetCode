@@ -1,0 +1,35 @@
+class Solution {
+    public boolean matchReplacement(String s, String sub, char[][] mappings) {
+        int n = s.length();
+        int m = sub.length();
+        if (m > n) {
+            return false;
+        }
+
+        boolean[][] canMatch = new boolean[128][128];
+        for (int c = 0; c < 128; c++) {
+            canMatch[c][c] = true;
+        }
+
+        for (char[] map : mappings) {
+            canMatch[map[0]][map[1]] = true;
+        }
+
+        for (int start = 0; start <= n - m; start++) {
+            boolean matched = true;
+            for (int offset = 0; offset < m; offset++) {
+                char targetChar = sub.charAt(offset);
+                char candidateChar = s.charAt(start + offset);
+                if (!canMatch[targetChar][candidateChar]) {
+                    matched = false;
+                    break;
+                }
+            }
+            if (matched) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
