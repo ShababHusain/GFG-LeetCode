@@ -1,0 +1,43 @@
+import java.util.*;
+
+class Solution {
+    public int shortCycle(ArrayList<ArrayList<Integer>> adj) {
+        int vCount = adj.size();
+        int ans = Integer.MAX_VALUE;
+
+        int[] dist = new int[vCount];
+        int[] parent = new int[vCount];
+        Queue<Integer> queue = new ArrayDeque<>();
+
+        for (int start = 0; start < vCount; start++) {
+            Arrays.fill(dist, -1);
+            Arrays.fill(parent, -1);
+            queue.clear();
+
+            dist[start] = 0;
+            queue.offer(start);
+
+            while (!queue.isEmpty()) {
+                int curr = queue.poll();
+                if (2 * dist[curr] + 1 >= ans) {
+                    break;
+                }
+
+                for (int nxt : adj.get(curr)) {
+                    if (dist[nxt] == -1) {
+                        dist[nxt] = dist[curr] + 1;
+                        parent[nxt] = curr;
+                        queue.offer(nxt);
+                    } else if (parent[curr] != nxt) {
+                        int cycleLen = dist[curr] + dist[nxt] + 1;
+                        if (cycleLen < ans) {
+                            ans = cycleLen;
+                        }
+                    }
+                }
+            }
+        }
+
+        return ans == Integer.MAX_VALUE ? -1 : ans;
+    }
+}
