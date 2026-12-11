@@ -1,0 +1,39 @@
+import java.util.*;
+
+class Solution {
+    public int diameter(ArrayList<ArrayList<Integer>> adj) {
+        int n = adj.size();
+        int[] firstPass = bfs(0, n, adj);
+        int[] secondPass = bfs(firstPass[0], n, adj);
+        return secondPass[1];
+    }
+
+    // Returns {farthestVertex, maxDistance}
+    private int[] bfs(int start, int n, ArrayList<ArrayList<Integer>> adj) {
+        int[] dist = new int[n];
+        Arrays.fill(dist, -1);
+        dist[start] = 0;
+
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.offer(start);
+
+        int farthestNode = start;
+        int maxDist = 0;
+
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            for (int v : adj.get(u)) {
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    queue.offer(v);
+                    if (dist[v] > maxDist) {
+                        maxDist = dist[v];
+                        farthestNode = v;
+                    }
+                }
+            }
+        }
+
+        return new int[]{farthestNode, maxDist};
+    }
+}
