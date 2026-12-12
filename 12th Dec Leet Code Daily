@@ -1,0 +1,24 @@
+import java.util.Arrays;
+
+class Solution {
+    public long maxProduct(int[] nums) {
+        int n = nums.length;
+        Arrays.sort(nums);
+
+        long a0 = nums[0], a1 = nums[1];
+        long b1 = nums[n - 1], b2 = nums[n - 2], b3 = nums[n - 3];
+
+        // Best product from 3 unmodified elements
+        long best = Math.max(a0 * a1 * b1, b3 * b2 * b1);
+
+        // Best products of two distinct elements
+        long maxPair = Math.max(a0 * a1, b2 * b1);
+        long minPair = Math.min(Math.min(a0 * a1, a0 * b1), b2 * b1);
+
+        long bound = 100_000L;
+        best = Math.max(best, bound * maxPair);
+        best = Math.max(best, -bound * minPair);
+
+        return best;
+    }
+}
