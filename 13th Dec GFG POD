@@ -1,0 +1,40 @@
+import java.util.*;
+
+class Solution {
+    public int longestCycle(ArrayList<ArrayList<Integer>> adj) {
+        int n = adj.size();
+        int[] owner = new int[n];
+        int[] stepAt = new int[n];
+        Arrays.fill(owner, -1);
+
+        int ans = -1;
+        int walkId = 0;
+
+        for (int start = 0; start < n; start++) {
+            if (owner[start] != -1 || adj.get(start).isEmpty()) {
+                continue;
+            }
+
+            walkId++;
+            int curr = start;
+            int step = 0;
+
+            while (curr != -1) {
+                if (owner[curr] == walkId) {
+                    ans = Math.max(ans, step - stepAt[curr]);
+                    break;
+                }
+                if (owner[curr] != -1) {
+                    break;
+                }
+
+                owner[curr] = walkId;
+                stepAt[curr] = step;
+                step++;
+                curr = adj.get(curr).isEmpty() ? -1 : adj.get(curr).get(0);
+            }
+        }
+
+        return ans;
+    }
+}
