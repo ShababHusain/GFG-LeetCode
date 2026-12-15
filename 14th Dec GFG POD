@@ -1,0 +1,90 @@
+import java.util.*;
+
+class Solution {
+    private int index = 0;
+    private int[] indices;
+    private int[] lowlink;
+    private boolean[] onStack;
+    private Deque<Integer> stack;
+    private int[] sccId;
+    private List<Integer> sccSizes;
+    private List<List<Integer>> adj;
+
+    int reachableRooms(int n, int gates[][]) {
+        index = 0;
+        adj = new ArrayList<>(n + 1);
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int[] gate : gates) {
+            adj.get(gate[0]).add(gate[1]);
+        }
+
+        indices = new int[n + 1];
+        Arrays.fill(indices, -1);
+        lowlink = new int[n + 1];
+        onStack = new boolean[n + 1];
+        stack = new ArrayDeque<>();
+        sccId = new int[n + 1];
+        sccSizes = new ArrayList<>();
+
+        for (int room = 1; room <= n; room++) {
+            if (indices[room] == -1) {
+                strongConnect(room);
+            }
+        }
+
+        int numSccs = sccSizes.size();
+        boolean[] hasOutgoing = new boolean[numSccs];
+        for (int[] gate : gates) {
+            int cu = sccId[gate[0]];
+            int cv = sccId[gate[1]];
+            if (cu != cv) {
+                hasOutgoing[cu] = true;
+            }
+        }
+
+        int sinkCount = 0;
+        int sinkSize = 0;
+        for (int cid = 0; cid < numSccs; cid++) {
+            if (!hasOutgoing[cid]) {
+                sinkCount++;
+                sinkSize = sccSizes.get(cid);
+            }
+        }
+
+        return sinkCount == 1 ? sinkSize : 0;
+    }
+
+    private void strongConnect(int u) {
+        indices[u] = index;
+        lowlink[u] = index;
+        index++;
+        stack.push(u);
+        onStack[u] = true;
+
+        for (int v : adj.get(u)) {
+            if (indices[v] == -1) {
+                strongConnect(v);
+                lowlink[u] = Math.min(lowlink[u], lowlink[v]);
+            } else if (onStack[v]) {
+                lowlink[u] = Math.min(lowlink[u], indices[v]);
+            }
+        }
+
+        if (lowlink[u] == indices[u]) {
+            int cid = sccSizes.size();
+            int size = 0;
+            while (true) {
+                int w = stack.pop();
+                onStack[w] = false;
+                sccId[w] = cid;
+                size++;
+                if (w == u) {
+                    break;
+                }
+            }
+            sccSizes.add(size);
+        }
+    }
+}
