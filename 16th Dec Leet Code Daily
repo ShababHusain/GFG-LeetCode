@@ -1,0 +1,59 @@
+import java.util.*;
+
+class Solution {
+    public int isEulerCircuit(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        int oddCount = 0;
+        int startNode = -1;
+        int nonZeroDegreeNodes = 0;
+
+        for (int i = 0; i < V; i++) {
+            int deg = adj.get(i).size();
+            if (deg > 0) {
+                nonZeroDegreeNodes++;
+                if (startNode == -1) {
+                    startNode = i;
+                }
+                if (deg % 2 != 0) {
+                    oddCount++;
+                }
+            }
+        }
+
+        // Only 0 or 2 odd-degree vertices can allow an Eulerian circuit or path
+        if (oddCount != 0 && oddCount != 2) {
+            return 0;
+        }
+
+        // No edges in the graph
+        if (startNode == -1) {
+            return 2;
+        }
+
+        // Verify all vertices with edges lie in a single connected component
+        boolean[] visited = new boolean[V];
+        Queue<Integer> queue = new LinkedList<>();
+        queue.add(startNode);
+        visited[startNode] = true;
+        int visitedNonZero = 0;
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            if (adj.get(curr).size() > 0) {
+                visitedNonZero++;
+            }
+            for (int next : adj.get(curr)) {
+                if (!visited[next]) {
+                    visited[next] = true;
+                    queue.add(next);
+                }
+            }
+        }
+
+        if (visitedNonZero != nonZeroDegreeNodes) {
+            return 0;
+        }
+
+        return (oddCount == 0) ? 2 : 1;
+    }
+}
