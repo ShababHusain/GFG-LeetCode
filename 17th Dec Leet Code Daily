@@ -1,0 +1,66 @@
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        if (n <= 2) return n;
+
+        int[] endLen = new int[n];
+        int[] startLen = new int[n];
+
+        endLen[0] = 1;
+        endLen[1] = 2;
+        int ans = 2;
+        for (int i = 2; i < n; i++) {
+            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {
+                endLen[i] = endLen[i - 1] + 1;
+            } else {
+                endLen[i] = 2;
+            }
+            ans = Math.max(ans, endLen[i]);
+        }
+
+        startLen[n - 1] = 1;
+        startLen[n - 2] = 2;
+        for (int i = n - 3; i >= 0; i--) {
+            if (nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) {
+                startLen[i] = startLen[i + 1] + 1;
+            } else {
+                startLen[i] = 2;
+            }
+            ans = Math.max(ans, startLen[i]);
+        }
+
+        // Case 1 & 2: Change an endpoint of a pure arithmetic subarray
+        for (int i = 0; i < n; i++) {
+            if (i + 1 < n) {
+                ans = Math.max(ans, startLen[i + 1] + 1);
+            }
+            if (i - 1 >= 0) {
+                ans = Math.max(ans, endLen[i - 1] + 1);
+            }
+        }
+
+        // Case 3: Bridge across index k by replacing nums[k]
+        for (int k = 1; k < n - 1; k++) {
+            long diff2 = (long) nums[k + 1] - (long) nums[k - 1];
+            if (diff2 % 2 == 0) {
+                long d = diff2 / 2;
+
+                // Extend left arithmetic segment ending at k - 1 with step d
+                long leftCount = 1;
+                if (k - 2 >= 0 && (long) nums[k - 1] - (long) nums[k - 2] == d) {
+                    leftCount = endLen[k - 1];
+                }
+
+                // Extend right arithmetic segment starting at k + 1 with step d
+                long rightCount = 1;
+                if (k + 2 < n && (long) nums[k + 2] - (long) nums[k + 1] == d) {
+                    rightCount = startLen[k + 1];
+                }
+
+                ans = Math.max(ans, (int) (leftCount + 1 + rightCount));
+            }
+        }
+
+        return ans;
+    }
+}
