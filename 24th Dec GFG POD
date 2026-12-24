@@ -1,0 +1,40 @@
+import java.util.*;
+
+class Solution {
+    public int longestEqualK(int[] arr, int k) {
+        int n = arr.length;
+        long[] pref = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            pref[i + 1] = pref[i] + arr[i];
+        }
+
+        Deque<Integer> dq = new ArrayDeque<>();
+        int l = 0;
+        int maxLen = 0;
+
+        for (int r = 0; r < n; r++) {
+            while (!dq.isEmpty() && arr[dq.peekLast()] <= arr[r]) {
+                dq.pollLast();
+            }
+            dq.addLast(r);
+
+            while (!dq.isEmpty()) {
+                int maxVal = arr[dq.peekFirst()];
+                long sum = pref[r + 1] - pref[l];
+                long cost = (long) maxVal * (r - l + 1) - sum;
+
+                if (cost <= k) {
+                    break;
+                }
+                l++;
+                if (dq.peekFirst() < l) {
+                    dq.pollFirst();
+                }
+            }
+
+            maxLen = Math.max(maxLen, r - l + 1);
+        }
+
+        return maxLen;
+    }
+}
