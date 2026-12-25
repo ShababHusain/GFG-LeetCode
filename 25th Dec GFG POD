@@ -1,0 +1,56 @@
+class Solution {
+    private static final long MOD = 1_000_000_007L;
+    private static final long PHI = MOD - 1;
+
+    public int findNthTerm(int n, int[] arr) {
+        int k = arr.length;
+        if (n < k) {
+            return (int) (arr[n] % MOD);
+        }
+
+        // g[0] = 1, and for t >= 1: g[t] = sum of previous k terms (mod PHI)
+        long[] g = new long[n + 1];
+        g[0] = 1;
+        long windowSum = 1;
+        for (int t = 1; t <= n; t++) {
+            g[t] = windowSum;
+            windowSum = (windowSum + g[t]) % PHI;
+            if (t >= k) {
+                windowSum = (windowSum - g[t - k]) % PHI;
+                if (windowSum < 0) windowSum += PHI;
+            }
+        }
+
+        // Prefix sums of g so each sum is O(1)
+        long[] prefG = new long[n + 2];
+        for (int t = 0; t <= n; t++) {
+            prefG[t + 1] = (prefG[t] + g[t]) % PHI;
+        }
+
+        // exp[j] = sum_{m = k .. k + j} g[n - m]  (mod PHI)
+        long ans = 1;
+        for (int j = 0; j < k; j++) {
+            int lo = Math.max(0, n - k - j);
+            int hi = n - k;
+            long exp = (prefG[hi + 1] - prefG[lo]) % PHI;
+            if (exp < 0) exp += PHI;
+
+            ans = (ans * modPow(arr[j], exp, MOD)) % MOD;
+        }
+
+        return (int) ans;
+    }
+
+    private long modPow(long base, long exp, long mod) {
+        long res = 1;
+        base %= mod;
+        while (exp > 0) {
+            if ((exp & 1L) == 1L) {
+                res = (res * base) % mod;
+            }
+            base = (base * base) % mod;
+            exp >>= 1;
+        }
+        return res;
+    }
+}
